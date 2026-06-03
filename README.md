@@ -1,5 +1,7 @@
 # Advanced RAG Chatbot
 
+> Chat with your documents. Admin uploads PDFs/Word files, users ask questions — powered by Python & OpenAI RAG.
+
 A professional RAG (Retrieval-Augmented Generation) chatbot built with React, FastAPI, ChromaDB, and OpenAI.
 
 ## Features
