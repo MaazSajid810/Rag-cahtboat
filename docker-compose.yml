@@ -1,0 +1,63 @@
+version: '3.8'
+
+services:
+  # Python FastAPI Backend
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: rag-chatbot-backend
+    ports:
+      - "8000:8000"
+    environment:
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - SECRET_KEY=${SECRET_KEY:-change-this-secret}
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD:-admin123}
+      - DATABASE_PATH=/app/database/chat_history.db
+      - CHROMA_DB_PATH=/app/chroma_db
+      - UPLOAD_FOLDER=/app/uploaded_docs
+    volumes:
+      - ./backend:/app
+      - ./database:/app/database
+    command: uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+    networks:
+      - rag-network
+    depends_on:
+      - chroma
+
+  # React Frontend
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: rag-chatbot-frontend
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend/src:/app/src
+      - ./frontend/public:/app/public
+    command: npm run dev
+    networks:
+      - rag-network
+    depends_on:
+      - backend
+
+  # ChromaDB Vector Database
+  chroma:
+    image: ghcr.io/chroma-core/chroma:latest
+    container_name: rag-chatbot-chroma
+    ports:
+      - "8001:8000"
+    environment:
+      - IS_PERSISTENT=true
+    volumes:
+      - ./backend/chroma_db:/chroma/chroma
+    networks:
+      - rag-network
+
+networks:
+  rag-network:
+    driver: bridge
+
+volumes:
+  chroma_data:

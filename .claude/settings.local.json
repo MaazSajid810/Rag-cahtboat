@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(\"venv/Scripts/python\" -m pip install pyjwt)",
+      "Bash(\"venv/Scripts/python\" main.py)",
+      "Bash(netstat -ano)"
+    ]
+  }
+}
